@@ -11,7 +11,7 @@
       .join("");
   });
 
-  // 2. Smooth animated count-up utility (GPU-friendly rAF)
+  // 2. Smooth count-up utility
   function animateCount(el, target) {
     if (prefersReduced) {
       el.textContent = target.toLocaleString("en-US");
@@ -29,22 +29,21 @@
   }
 
   // Live Pixel-NAS count fetched directly from the repository README
-  let liveCount = 115138;
   fetch("https://raw.githubusercontent.com/mehuljain866/Pixel-NAS/main/README.md")
     .then(r => (r.ok ? r.text() : ""))
     .then(md => {
       const m = md.match(/\b(\d{1,3}(?:,\d{3})+)\s+items?\s+archived/i) || md.match(/\b(\d{1,3}(?:,\d{3})+)\s+photos/i);
       if (m && m[1]) {
-        liveCount = parseInt(m[1].replace(/,/g, ""), 10);
+        const val = parseInt(m[1].replace(/,/g, ""), 10);
         document.querySelectorAll("[data-live-count]").forEach(node => {
-          node.dataset.countTarget = String(liveCount);
+          node.dataset.countTarget = String(val);
           node.textContent = m[1];
         });
       }
     })
     .catch(() => {});
 
-  // 3. Pixel-based heroFade (fixes mobile/tablet washed-out text!) + scroll progress rail
+  // 3. Pixel-based heroFade + scroll progress rail
   const rail = document.getElementById("scrollRail");
   let scrollP = 0;
   let heroFade = 0;
@@ -55,7 +54,6 @@
     const vh = Math.max(1, window.innerHeight);
     const max = Math.max(1, document.documentElement.scrollHeight - vh);
     scrollP = Math.max(0, Math.min(1, sy / max));
-    // Fade black hole out cleanly as soon as the user scrolls past the hero on ANY screen size
     heroFade = Math.max(0, Math.min(1, sy / (vh * 0.56)));
     if (rail && !railRaf) {
       railRaf = requestAnimationFrame(() => {
@@ -68,7 +66,7 @@
   window.addEventListener("resize", syncScroll, { passive: true });
   syncScroll();
 
-  // 4. Lively 60 FPS WebGL Event Horizon shader (smart DPR cap + 3-octave fBM)
+  // 4. Lively 60 FPS WebGL Event Horizon shader
   const canvas = document.getElementById("heroGl");
   const mouse = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
   if (!isTouch) {
@@ -84,10 +82,7 @@
   } catch (_) {}
 
   if (gl) {
-    const vsSrc = `
-      attribute vec2 a_pos;
-      void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }
-    `;
+    const vsSrc = `attribute vec2 a_pos; void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }`;
     const fsSrc = `
       precision mediump float;
       uniform vec2 u_res;
@@ -95,22 +90,13 @@
       uniform float u_time;
       uniform float u_heroFade;
 
-      float hash(vec2 p) {
-        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
-      }
-
+      float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
       float noise(vec2 p) {
         vec2 i = floor(p);
         vec2 f = fract(p);
         f = f * f * (3.0 - 2.0 * f);
-        float a = hash(i);
-        float b = hash(i + vec2(1.0, 0.0));
-        float c = hash(i + vec2(0.0, 1.0));
-        float d = hash(i + vec2(1.0, 1.0));
-        return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+        return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
       }
-
-      // 3-octave fBM keeps frame times locked under 8ms for silky 60 FPS everywhere
       float fbm(vec2 p) {
         float v = 0.0;
         float a = 0.55;
@@ -127,7 +113,6 @@
         float aspect = u_res.x / max(1.0, u_res.y);
         float portrait = 1.0 - smoothstep(0.72, 1.12, aspect);
 
-        // Frame cleanly right on desktop, centered above copy on portrait/mobile
         vec2 heroCenter = mix(vec2(0.71, 0.50), vec2(0.50, 0.77), portrait);
         vec2 scrollCenter = vec2(0.50, 0.48);
         vec2 center = mix(heroCenter, scrollCenter, u_heroFade);
@@ -137,10 +122,8 @@
         vec2 p = (uv - center) * vec2(aspect, 1.0) * scale;
         float r = length(p);
 
-        // Deep cosmic void base
         vec3 col = vec3(0.019, 0.024, 0.034);
 
-        // Circular pinpoint stars with gentle gravitational bend + twinkling
         vec2 sp = p * (1.0 + 0.045 / max(r, 0.14));
         vec2 starGrid = sp * 40.0;
         vec2 sg = floor(starGrid);
@@ -154,7 +137,6 @@
           col += vec3(0.80, 0.90, 1.0) * core * tw * 0.62 * smoothstep(0.22, 0.40, r);
         }
 
-        // Lively swirling accretion disk with gentle breathing pulse
         float breath = 1.0 + 0.06 * sin(u_time * 1.15);
         float tilt = 0.24 + (u_mouse.y - 0.5) * 0.08 * (1.0 - portrait);
         vec2 dp = vec2(p.x, p.y / tilt);
@@ -164,7 +146,6 @@
         float diskBand = exp(-abs(dr - 0.29) * 14.0) * smoothstep(0.15, 0.22, dr);
         float diskIntensity = diskBand * (0.48 + 1.05 * swirl) * breath;
 
-        // Photon ring + outer ambient glow
         float halo = exp(-abs(r - 0.195) * 19.0) * breath;
         float innerGlow = exp(-abs(r - 0.172) * 56.0) * breath;
         float wideGlow = exp(-r * 2.7) * 0.26;
@@ -173,15 +154,12 @@
         vec3 hotWhite = vec3(0.92, 0.96, 1.0);
         vec3 diskCol = mix(rimCyan, hotWhite, clamp(swirl * 1.08, 0.0, 1.0));
 
-        // Rapid pixel-based fade after hero so body text is ALWAYS crisp on mobile, tablet, & desktop
         float dim = mix(1.0, 0.09, smoothstep(0.0, 1.0, u_heroFade)) * mix(1.0, 0.88, portrait);
-
         col += rimCyan * wideGlow * mix(dim, 0.20, u_heroFade);
         col += diskCol * diskIntensity * 0.98 * dim;
         col += rimCyan * halo * 0.64 * dim;
         col += hotWhite * innerGlow * 0.90 * dim;
 
-        // Event horizon core fades smoothly into the calm background void on scroll
         float hole = smoothstep(0.155, 0.176, r);
         vec3 voidCore = mix(vec3(0.008, 0.010, 0.016), col, u_heroFade * 0.72);
         float frontDisk = smoothstep(0.0, -0.04, p.y) * diskBand * 0.55 * dim;
@@ -247,7 +225,7 @@
     }
   }
 
-  // 5. Interactive mockup tabs (Pixel-NAS & Project Arcadia)
+  // 5. Tabbed mockup cards (Pixel-NAS, Arcadia, AquaWave)
   document.querySelectorAll("[data-tabs]").forEach(card => {
     const kind = card.dataset.tabs;
     const btns = card.querySelectorAll("[data-tab]");
@@ -272,7 +250,151 @@
     });
   });
 
-  // 6. rAF-throttled 3D Glass Card Tilt + Specular Glint (desktop fine pointers only)
+  // 6. Interactive 3D Bookshelf
+  const books = {
+    memwault: {
+      vol: "VOL 01 / ARCHIVE",
+      status: "Open source",
+      title: "MemWault",
+      desc: "Local-first platform that archives and replays Instagram Stories onto a permanent personal timeline before they expire.",
+      stack: "Self-hosted web, local timeline storage",
+      url: "https://github.com/mehuljain866/MemWault",
+      cta: "Inspect volume on GitHub",
+    },
+    pixelstreamer: {
+      vol: "VOL 02 / PLAYBACK",
+      status: "Open source",
+      title: "Pixel-Streamer",
+      desc: "Android TV and tablet client that streams shared Google Photos links with no personal Google login required on the TV.",
+      stack: "Android TV, Kotlin, Media streaming",
+      url: "https://github.com/mehuljain866/Pixel-Streamer",
+      cta: "Inspect volume on GitHub",
+    },
+    viveka: {
+      vol: "VOL 03 / TEAM AI",
+      status: "Finalist 2026",
+      title: "Viveka",
+      desc: "AI-assisted misinformation verification workspace that checks suspicious forwards and cites sources. USAII Global AI Hackathon 2026 Finalist.",
+      stack: "Multi-hop verification, team repository",
+      url: "https://github.com/garvitsurana271/viveka",
+      cta: "Inspect volume on GitHub",
+    },
+    esp32: {
+      vol: "VOL 04 / HARDWARE",
+      status: "In progress",
+      title: "ESP32 ADB",
+      desc: "ESP32-D0WD-V3 controller board with a 128x64 OLED to wake, sleep, and trigger timed sync cycles wirelessly.",
+      stack: "ESP32, OLED, ADB automation, C++",
+      url: "https://github.com/mehuljain866",
+      cta: "Follow on GitHub",
+    },
+  };
+
+  const spines = document.querySelectorAll(".book-spine");
+  const reader = document.getElementById("bookReader");
+  if (spines.length && reader) {
+    const els = {
+      vol: document.getElementById("bookVol"),
+      status: document.getElementById("bookStatus"),
+      title: document.getElementById("bookTitle"),
+      desc: document.getElementById("bookDesc"),
+      stack: document.getElementById("bookStack"),
+      link: document.getElementById("bookLink"),
+    };
+    spines.forEach(spine => {
+      spine.addEventListener("click", () => {
+        const entry = books[spine.dataset.book];
+        if (!entry) return;
+        spines.forEach(s => {
+          const active = s === spine;
+          s.classList.toggle("active", active);
+          s.setAttribute("aria-selected", String(active));
+        });
+        reader.classList.add("swap");
+        setTimeout(() => {
+          els.vol.textContent = entry.vol;
+          els.status.textContent = entry.status;
+          els.title.textContent = entry.title;
+          els.desc.textContent = entry.desc;
+          els.stack.textContent = entry.stack;
+          els.link.href = entry.url;
+          els.link.querySelector("span").textContent = entry.cta;
+          reader.classList.remove("swap");
+        }, prefersReduced ? 0 : 140);
+      });
+    });
+  }
+
+  // 7. Dynamic + pinnable Instagram gallery loader (reads assets/ig-feed.json)
+  function renderInstagramFeed() {
+    const grid = document.getElementById("igGrid");
+    if (!grid) return;
+
+    fetch("assets/ig-feed.json", { cache: "no-store" })
+      .then(r => (r.ok ? r.json() : null))
+      .then(data => {
+        const pinned = Array.isArray(data?.pinned) ? data.pinned : [];
+        const latest = Array.isArray(data?.latest) ? data.latest : [];
+        const combined = [
+          ...pinned.map(p => (typeof p === "string" ? { url: p, pinned: true } : { ...p, pinned: true })),
+          ...latest.map(p => ({ ...p, pinned: false })),
+        ].slice(0, 6);
+
+        if (!combined.length) {
+          grid.innerHTML = `
+            <div class="ig-empty">
+              <div>
+                <p class="mono accent-txt">@mehulcaptures866</p>
+                <p class="body-sm">Live Instagram gallery is wired to assets/ig-feed.json and GitHub Actions. Send your pinned post links or add IG_USER_TOKEN / IG_FEED_URL as a repository secret to populate posts automatically.</p>
+              </div>
+              <a class="btn btn-quiet magnetic" href="https://www.instagram.com/mehulcaptures866/" target="_blank" rel="noopener">
+                <span>Browse on Instagram</span>
+              </a>
+            </div>
+          `;
+          return;
+        }
+
+        let needsEmbedScript = false;
+        grid.innerHTML = "";
+        combined.forEach(item => {
+          if (item.image) {
+            const a = document.createElement("a");
+            a.className = "ig-card";
+            a.href = item.url || data.profileUrl || "https://www.instagram.com/mehulcaptures866/";
+            a.target = "_blank";
+            a.rel = "noopener";
+            const pinBadge = item.pinned ? `<span class="ig-pin mono">PINNED</span>` : "";
+            const cap = item.caption ? item.caption.replace(/</g, "&lt;") : "View on Instagram";
+            a.innerHTML = `${pinBadge}<img src="${item.image}" alt="${cap}" loading="lazy"><div class="ig-caption"><span class="body-sm">${cap}</span></div>`;
+            grid.appendChild(a);
+          } else if (item.url) {
+            needsEmbedScript = true;
+            const wrap = document.createElement("div");
+            wrap.className = "ig-embed-wrap";
+            wrap.innerHTML = `<blockquote class="instagram-media" data-instgrm-permalink="${item.url}" data-instgrm-version="14" style="margin:0;width:100%;"></blockquote>`;
+            grid.appendChild(wrap);
+          }
+        });
+
+        if (needsEmbedScript) {
+          const s = document.createElement("script");
+          s.async = true;
+          s.src = "https://www.instagram.com/embed.js";
+          document.body.appendChild(s);
+        }
+      })
+      .catch(() => {
+        grid.innerHTML = `
+          <div class="ig-empty">
+            <p class="body-sm">View all photography on <a class="link-quiet" href="https://www.instagram.com/mehulcaptures866/" target="_blank" rel="noopener">Instagram (@mehulcaptures866)</a> and <a class="link-quiet" href="https://www.threads.com/@mehulcaptures866" target="_blank" rel="noopener">Threads</a>.</p>
+          </div>
+        `;
+      });
+  }
+  renderInstagramFeed();
+
+  // 8. rAF-throttled 3D tilt + magnetic buttons
   if (!prefersReduced && !isTouch) {
     document.querySelectorAll(".glass3d").forEach(card => {
       let raf = 0;
@@ -284,8 +406,8 @@
           const r = card.getBoundingClientRect();
           const x = (lastE.clientX - r.left) / r.width;
           const y = (lastE.clientY - r.top) / r.height;
-          const rx = (0.5 - y) * 6.5;
-          const ry = (x - 0.5) * 7.5;
+          const rx = (0.5 - y) * 5.0;
+          const ry = (x - 0.5) * 6.0;
           card.style.transform = `perspective(1100px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
           card.style.setProperty("--mx", `${(x * 100).toFixed(1)}%`);
           card.style.setProperty("--my", `${(y * 100).toFixed(1)}%`);
@@ -299,7 +421,6 @@
       });
     });
 
-    // 7. Magnetic buttons (rAF-throttled)
     document.querySelectorAll(".magnetic").forEach(btn => {
       let raf = 0;
       let lastE = null;
@@ -322,7 +443,7 @@
     });
   }
 
-  // 8. Scroll reveal + count-up triggers
+  // 9. Scroll reveals + count-up triggers
   const revObs = new IntersectionObserver(
     entries => {
       entries.forEach(en => {
@@ -338,11 +459,11 @@
         }
       });
     },
-    { threshold: 0.14 }
+    { threshold: 0.12 }
   );
   document.querySelectorAll(".reveal-up, .reveal-stagger").forEach(el => revObs.observe(el));
 
-  // 9. Signature Camera Shutter Surprise -> Photography contact sheet
+  // 10. Camera Shutter Surprise
   const vf = document.getElementById("viewfinder");
   const vfStatus = document.getElementById("vfStatus");
   const cs = document.getElementById("contactSheet");
@@ -369,7 +490,6 @@
       vfStatus.textContent = "1/250  F1.8  ISO 100";
     }, prefersReduced ? 0 : 280);
   }
-
   if (snapBtn) snapBtn.addEventListener("click", fireShutter);
   const photoSec = document.getElementById("photography");
   if (photoSec && "IntersectionObserver" in window) {
@@ -387,7 +507,7 @@
     camObs.observe(photoSec);
   }
 
-  // 10. Copy email button
+  // 11. Copy email
   const copyBtn = document.getElementById("copyEmailBtn");
   const emailFb = document.getElementById("emailFeedback");
   if (copyBtn && emailFb) {
@@ -399,9 +519,7 @@
       } catch (_) {
         emailFb.textContent = addr;
       }
-      setTimeout(() => {
-        emailFb.textContent = addr;
-      }, 2400);
+      setTimeout(() => { emailFb.textContent = addr; }, 2400);
     });
   }
 })();

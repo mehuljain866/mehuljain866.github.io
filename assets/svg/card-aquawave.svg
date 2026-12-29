@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 440" width="800" height="440" role="img" aria-label="Animated AquaWave autonomous drain cleaning rover schematic">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#081a2b"/>
+      <stop offset="60%" stop-color="#060d18"/>
+      <stop offset="100%" stop-color="#04070e"/>
+    </linearGradient>
+    <radialGradient id="aquaGlow" cx="38%" cy="55%" r="52%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M28 0H0V28" fill="none" stroke="rgba(125,211,252,0.07)" stroke-width="1"/>
+    </pattern>
+    <clipPath id="clip"><rect width="800" height="440" rx="20"/></clipPath>
+  </defs>
+  <g clip-path="url(#clip)">
+    <rect width="800" height="440" fill="url(#bg)"/>
+    <rect width="800" height="440" fill="url(#grid)"/>
+    <ellipse cx="290" cy="240" rx="290" ry="180" fill="url(#aquaGlow)"/>
+
+    <!-- Header bar -->
+    <rect x="28" y="24" width="744" height="36" rx="18" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.10)"/>
+    <circle cx="48" cy="42" r="4.5" fill="#38bdf8">
+      <animate attributeName="opacity" values="1;0.35;1" dur="2.4s" repeatCount="indefinite"/>
+    </circle>
+    <text x="62" y="46" fill="#e2e8f0" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="600">AQUAWAVE / AUTONOMOUS DRAIN-CLEANING ROVER</text>
+    <text x="754" y="46" text-anchor="end" fill="#7dd3fc" font-family="ui-monospace, Consolas, monospace" font-size="12">SEED GRANT &#8377;21,500</text>
+
+    <!-- Animated sonar waves radiating from front collector -->
+    <g transform="translate(154,322)" fill="none" stroke="#38bdf8">
+      <circle r="18" stroke-width="1.6">
+        <animate attributeName="r" values="18;96" dur="3.4s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0.65;0" dur="3.4s" repeatCount="indefinite"/>
+      </circle>
+      <circle r="18" stroke-width="1.6">
+        <animate attributeName="r" values="18;96" dur="3.4s" begin="1.7s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0.65;0" dur="3.4s" begin="1.7s" repeatCount="indefinite"/>
+      </circle>
+    </g>
+
+    <!-- Animated water channel floor -->
+    <path d="M40 356 Q160 344 280 356 T520 356 T760 356" fill="none" stroke="rgba(56,189,248,0.42)" stroke-width="2">
+      <animate attributeName="d" values="M40 356 Q160 344 280 356 T520 356 T760 356;M40 356 Q160 368 280 356 T520 356 T760 356;M40 356 Q160 344 280 356 T520 356 T760 356" dur="4s" repeatCount="indefinite"/>
+    </path>
+
+    <!-- Vector blueprint of AquaWave conveyor rover -->
+    <g transform="translate(108,108)">
+      <!-- Chassis base -->
+      <rect x="64" y="206" width="212" height="14" rx="5" fill="#1e293b" stroke="#7dd3fc" stroke-width="1.5"/>
+      <!-- Rear upright frame -->
+      <rect x="242" y="54" width="16" height="164" rx="4" fill="#1e293b" stroke="#7dd3fc" stroke-width="1.5"/>
+      <!-- Inclined conveyor rail -->
+      <polygon points="56,214 246,56 264,74 74,230" fill="rgba(15,23,42,0.9)" stroke="#7dd3fc" stroke-width="1.8"/>
+      <!-- Rear detachable waste hopper -->
+      <path d="M258 84h88l-10 92h-78z" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="1.8"/>
+      <text x="299" y="136" text-anchor="middle" fill="#bae6fd" font-family="ui-monospace, Consolas, monospace" font-size="10">HOPPER</text>
+
+      <!-- Moving debris rake teeth climbing up conveyor -->
+      <g fill="#e0f2fe">
+        <rect x="-7" y="-5" width="14" height="10" rx="2">
+          <animateMotion path="M68,216 L248,66" dur="2.8s" repeatCount="indefinite" rotate="auto"/>
+          <animate attributeName="opacity" values="0;1;1;0" dur="2.8s" repeatCount="indefinite"/>
+        </rect>
+        <rect x="-7" y="-5" width="14" height="10" rx="2">
+          <animateMotion path="M68,216 L248,66" dur="2.8s" begin="0.93s" repeatCount="indefinite" rotate="auto"/>
+          <animate attributeName="opacity" values="0;1;1;0" dur="2.8s" begin="0.93s" repeatCount="indefinite"/>
+        </rect>
+        <rect x="-7" y="-5" width="14" height="10" rx="2">
+          <animateMotion path="M68,216 L248,66" dur="2.8s" begin="1.86s" repeatCount="indefinite" rotate="auto"/>
+          <animate attributeName="opacity" values="0;1;1;0" dur="2.8s" begin="1.86s" repeatCount="indefinite"/>
+        </rect>
+      </g>
+
+      <!-- Top & bottom pulley wheels -->
+      <g transform="translate(248,68)">
+        <circle r="13" fill="#0f172a" stroke="#7dd3fc" stroke-width="2"/>
+        <line x1="-8" y1="0" x2="8" y2="0" stroke="#7dd3fc" stroke-width="1.6">
+          <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="2.2s" repeatCount="indefinite"/>
+        </line>
+      </g>
+
+      <!-- Drive wheels -->
+      <g transform="translate(86,232)">
+        <circle r="22" fill="#090d16" stroke="#94a3b8" stroke-width="3"/>
+        <circle r="9" fill="none" stroke="#7dd3fc" stroke-width="1.6" stroke-dasharray="6 4">
+          <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="3.6s" repeatCount="indefinite"/>
+        </circle>
+      </g>
+      <g transform="translate(250,232)">
+        <circle r="22" fill="#090d16" stroke="#94a3b8" stroke-width="3"/>
+        <circle r="9" fill="none" stroke="#7dd3fc" stroke-width="1.6" stroke-dasharray="6 4">
+          <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="3.6s" repeatCount="indefinite"/>
+        </circle>
+      </g>
+    </g>
+
+    <!-- Right-side engineering spec cards -->
+    <g transform="translate(498,104)">
+      <rect width="260" height="72" rx="14" fill="rgba(255,255,255,0.035)" stroke="rgba(255,255,255,0.12)"/>
+      <text x="18" y="28" fill="#7c8596" font-family="ui-monospace, Consolas, monospace" font-size="10">AWARD / SEASON 2023-24</text>
+      <text x="18" y="52" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="16" font-weight="600">Outstanding Product</text>
+
+      <rect y="88" width="124" height="76" rx="14" fill="rgba(56,189,248,0.08)" stroke="rgba(125,211,252,0.38)"/>
+      <text x="16" y="116" fill="#7dd3fc" font-family="ui-monospace, Consolas, monospace" font-size="10">SEED GRANT</text>
+      <text x="16" y="146" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="22" font-weight="700">&#8377;21,500</text>
+
+      <rect x="136" y="88" width="124" height="76" rx="14" fill="rgba(255,255,255,0.035)" stroke="rgba(255,255,255,0.12)"/>
+      <text x="152" y="116" fill="#94a3b8" font-family="ui-monospace, Consolas, monospace" font-size="10">UNIT BOM</text>
+      <text x="152" y="146" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="22" font-weight="700">&#8377;6,500</text>
+
+      <rect y="180" width="260" height="82" rx="14" fill="rgba(255,255,255,0.025)" stroke="rgba(255,255,255,0.10)"/>
+      <text x="18" y="206" fill="#94a3b8" font-family="ui-monospace, Consolas, monospace" font-size="10">ORGANIZED BY</text>
+      <text x="18" y="228" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="13">La Fondation Dassault Systemes</text>
+      <text x="18" y="246" fill="#7dd3fc" font-family="system-ui, sans-serif" font-size="13">AIM, NITI Aayog (Made in 3D)</text>
+    </g>
+  </g>
+</svg>
