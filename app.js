@@ -10,7 +10,7 @@
       .join("");
   });
 
-  // 2. Live Pixel-NAS count fetched directly from the repository README (graceful fallback)
+  // 2. Live Pixel-NAS count fetched directly from the repository README
   fetch("https://raw.githubusercontent.com/mehuljain866/Pixel-NAS/main/README.md")
     .then(r => (r.ok ? r.text() : ""))
     .then(md => {
@@ -23,47 +23,17 @@
     })
     .catch(() => {});
 
-  // 3. Scroll-linked Night -> Day palette interpolation
-  const root = document.documentElement;
-  const themeMeta = document.getElementById("themeMeta");
+  // 3. Scroll progress fed smoothly into the Event Horizon WebGL shader
   let scrollP = 0;
-
-  const mix = (a, b, t) => Math.round(a + (b - a) * t);
-  const rgb = (c1, c2, t) => `rgb(${mix(c1[0], c2[0], t)}, ${mix(c1[1], c2[1], t)}, ${mix(c1[2], c2[2], t)})`;
-  const rgba = (c1, c2, a1, a2, t) =>
-    `rgba(${mix(c1[0], c2[0], t)}, ${mix(c1[1], c2[1], t)}, ${mix(c1[2], c2[2], t)}, ${(a1 + (a2 - a1) * t).toFixed(3)})`;
-
-  function applyScrollPalette(p) {
-    // Smooth dawn transition with sharp ink-contrast flip so text is NEVER mid-grey on mid-blue
-    const raw = Math.max(0, Math.min(1, (p - 0.14) / 0.62));
-    const eased = raw * raw * (3 - 2 * raw);
-    // Ink switches crisply across a narrow band (0.38 -> 0.62) so contrast stays high everywhere
-    const inkT = Math.max(0, Math.min(1, (eased - 0.36) / 0.26));
-    const bg = rgb([7, 9, 15], [244, 246, 250], eased);
-    root.style.setProperty("--bg", bg);
-    root.style.setProperty("--ink", rgb([245, 247, 252], [15, 23, 42], inkT));
-    root.style.setProperty("--ink-2", rgb([210, 218, 232], [51, 65, 85], inkT));
-    root.style.setProperty("--muted", rgb([162, 176, 198], [94, 109, 130], inkT));
-    root.style.setProperty("--rule", rgba([255, 255, 255], [15, 23, 42], 0.16, 0.12, inkT));
-    root.style.setProperty("--glass", rgba([10, 16, 30], [255, 255, 255], 0.42, 0.72, eased));
-    root.style.setProperty("--glass-border", rgba([255, 255, 255], [15, 23, 42], 0.18, 0.11, inkT));
-    root.style.setProperty("--accent", rgb([125, 184, 255], [37, 99, 235], inkT));
-    root.style.setProperty("--btn-ink", rgb([7, 9, 15], [255, 255, 255], inkT));
-    if (themeMeta) themeMeta.setAttribute("content", eased > 0.5 ? "#f4f6fa" : "#07090f");
-    return eased;
-  }
-
-  let dayFactor = 0;
   function updateScroll() {
     const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     scrollP = Math.max(0, Math.min(1, window.scrollY / max));
-    dayFactor = applyScrollPalette(scrollP);
   }
   window.addEventListener("scroll", updateScroll, { passive: true });
   window.addEventListener("resize", updateScroll, { passive: true });
   updateScroll();
 
-  // 4. Lightweight custom WebGL shader hero (reacts to mouse + scroll night->day)
+  // 4. Eventide-inspired real-time WebGL Black Hole / Event Horizon shader
   const canvas = document.getElementById("heroGl");
   const mouse = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
   window.addEventListener("pointermove", e => {
@@ -86,41 +56,119 @@
       uniform vec2 u_res;
       uniform vec2 u_mouse;
       uniform float u_time;
-      uniform float u_day;
+      uniform float u_scroll;
 
-      float wave(vec2 p, float t, float freq, float amp) {
-        return sin(p.x * freq + t) * amp + cos(p.x * freq * 0.57 - t * 0.72) * (amp * 0.65);
+      float hash(vec2 p) {
+        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+      }
+
+      float noise(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        float a = hash(i);
+        float b = hash(i + vec2(1.0, 0.0));
+        float c = hash(i + vec2(0.0, 1.0));
+        float d = hash(i + vec2(1.0, 1.0));
+        return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+      }
+
+      float fbm(vec2 p) {
+        float v = 0.0;
+        float a = 0.5;
+        for (int i = 0; i < 4; i++) {
+          v += a * noise(p);
+          p *= 2.06;
+          a *= 0.5;
+        }
+        return v;
       }
 
       void main() {
         vec2 uv = gl_FragCoord.xy / u_res;
         float aspect = u_res.x / max(1.0, u_res.y);
-        vec2 p = (uv - 0.5) * vec2(aspect, 1.0);
+        // Detect portrait viewports (e.g. mobile) to frame the black hole cleanly above the hero copy
+        float portrait = 1.0 - smoothstep(0.72, 1.12, aspect);
 
-        vec3 nightTop = vec3(0.025, 0.035, 0.068);
-        vec3 nightBot = vec3(0.055, 0.088, 0.175);
-        vec3 dayTop = vec3(0.88, 0.92, 0.985);
-        vec3 dayBot = vec3(0.96, 0.97, 0.99);
+        // Shift black hole smoothly from hero focal point deeper into the void on scroll
+        vec2 heroCenter = mix(vec2(0.70, 0.50), vec2(0.50, 0.77), portrait);
+        vec2 scrollCenter = vec2(0.52, 0.54);
+        vec2 center = mix(heroCenter, scrollCenter, smoothstep(0.0, 0.45, u_scroll));
+        center += (u_mouse - 0.5) * vec2(0.035, 0.025) * (1.0 - portrait * 0.65);
 
-        vec3 base = mix(mix(nightBot, nightTop, uv.y), mix(dayBot, dayTop, uv.y), u_day);
+        // Scale down on narrow portrait screens so the accretion disk stays framed
+        float scale = mix(1.0, 1.38, portrait);
+        vec2 p = (uv - center) * vec2(aspect, 1.0) * scale;
+        float r = length(p);
 
-        // Soft volumetric cobalt ribbons
-        float t = u_time * 0.35;
-        float mShift = (u_mouse.x - 0.5) * 0.45;
-        float y1 = 0.24 + wave(p + mShift, t, 2.1, 0.09) + (u_mouse.y - 0.5) * 0.08;
-        float y2 = 0.46 + wave(p - mShift * 0.6, -t * 0.85, 2.8, 0.065);
-        float g1 = exp(-abs(uv.y - y1) * 5.2);
-        float g2 = exp(-abs(uv.y - y2) * 7.0);
+        // Deep space void base
+        vec3 col = vec3(0.019, 0.024, 0.034);
 
-        vec3 nightGlow = vec3(0.24, 0.52, 0.96);
-        vec3 dayGlow = vec3(0.15, 0.39, 0.92);
-        vec3 glow = mix(nightGlow, dayGlow, u_day);
+        // Distant crisp circular pinpoint stars bent gently near the event horizon
+        vec2 sp = p * (1.0 + 0.045 / max(r, 0.14));
+        vec2 starGrid = sp * 42.0;
+        vec2 sg = floor(starGrid);
+        vec2 sf = fract(starGrid) - 0.5;
+        float st = hash(sg);
+        if (st > 0.965) {
+          vec2 jitter = vec2(hash(sg + 17.3), hash(sg + 41.7)) - 0.5;
+          float d = length(sf - jitter * 0.68);
+          float core = smoothstep(0.075, 0.012, d);
+          float tw = 0.55 + 0.45 * sin(u_time * 1.3 + st * 400.0);
+          float fade = smoothstep(0.22, 0.40, r);
+          col += vec3(0.78, 0.89, 1.0) * core * tw * 0.55 * fade;
+        }
 
-        // Subtle cursor halo
-        float d = length((uv - u_mouse) * vec2(aspect, 1.0));
-        float halo = exp(-d * 3.1) * mix(0.22, 0.11, u_day);
+        // Secondary ultra-fine dust stars
+        vec2 dustGrid = sp * 78.0;
+        vec2 dg = floor(dustGrid);
+        vec2 df = fract(dustGrid) - 0.5;
+        float dt = hash(dg + 91.2);
+        if (dt > 0.978) {
+          vec2 dj = vec2(hash(dg + 5.1), hash(dg + 29.4)) - 0.5;
+          float dd = length(df - dj * 0.62);
+          float dCore = smoothstep(0.065, 0.01, dd);
+          float dFade = smoothstep(0.20, 0.36, r);
+          col += vec3(0.66, 0.82, 0.98) * dCore * 0.30 * dFade;
+        }
 
-        vec3 col = base + glow * (g1 * mix(0.24, 0.10, u_day) + g2 * mix(0.14, 0.06, u_day) + halo);
+        // Tilted accretion disk plane
+        float tilt = 0.24 + (u_mouse.y - 0.5) * 0.07 * (1.0 - portrait);
+        vec2 dp = vec2(p.x, p.y / tilt);
+        float dr = length(dp);
+        float dang = atan(dp.y, dp.x);
+        float swirl = fbm(vec2(dang * 2.2 - u_time * 0.45 + dr * 9.0, dr * 11.0 - u_time * 0.22));
+        float diskBand = exp(-abs(dr - 0.29) * 14.0) * smoothstep(0.15, 0.22, dr);
+        float diskIntensity = diskBand * (0.45 + 0.95 * swirl);
+
+        // Upper/lower gravitational lensing halo around the photon ring
+        float halo = exp(-abs(r - 0.195) * 19.0);
+        float innerGlow = exp(-abs(r - 0.172) * 56.0);
+        float wideGlow = exp(-r * 2.8) * 0.24;
+
+        // Luminous ice-white core -> cyan/blue outer horizon rim (Eventide palette)
+        vec3 rimCyan = vec3(0.22, 0.68, 0.98);
+        vec3 hotWhite = vec3(0.92, 0.96, 1.0);
+        vec3 diskCol = mix(rimCyan, hotWhite, clamp(swirl * 1.05, 0.0, 1.0));
+
+        // Dim quickly once past the hero so scrolled sections & body text stay crisp
+        float scrollDim = mix(1.0, 0.13, smoothstep(0.02, 0.22, u_scroll));
+        float heroDim = scrollDim * mix(1.0, 0.82, portrait);
+
+        // Broad ambient wash lingers softly after hero fades down
+        col += rimCyan * wideGlow * mix(heroDim, 0.28, smoothstep(0.04, 0.25, u_scroll));
+        col += diskCol * diskIntensity * 0.96 * heroDim;
+        col += rimCyan * halo * 0.62 * heroDim;
+        col += hotWhite * innerGlow * 0.88 * heroDim;
+
+        // Pure black event horizon core (masked cleanly on front/back)
+        float hole = smoothstep(0.155, 0.176, r);
+        float holeBlend = mix(0.0, 1.0, smoothstep(0.02, 0.22, u_scroll));
+        vec3 voidCore = mix(vec3(0.008, 0.010, 0.016), col * 0.28, holeBlend);
+        float frontDisk = smoothstep(0.0, -0.04, p.y) * diskBand * 0.55 * heroDim;
+        col = mix(voidCore, col, hole);
+        col += diskCol * frontDisk * (1.0 - hole);
+
         gl_FragColor = vec4(col, 1.0);
       }
     `;
@@ -146,7 +194,7 @@
     const uRes = gl.getUniformLocation(prog, "u_res");
     const uMouse = gl.getUniformLocation(prog, "u_mouse");
     const uTime = gl.getUniformLocation(prog, "u_time");
-    const uDay = gl.getUniformLocation(prog, "u_day");
+    const uScroll = gl.getUniformLocation(prog, "u_scroll");
 
     function resizeGl() {
       const dpr = Math.min(1.5, window.devicePixelRatio || 1);
@@ -159,12 +207,12 @@
 
     const start = performance.now();
     function frame(now) {
-      mouse.x += (mouse.tx - mouse.x) * 0.06;
-      mouse.y += (mouse.ty - mouse.y) * 0.06;
+      mouse.x += (mouse.tx - mouse.x) * 0.05;
+      mouse.y += (mouse.ty - mouse.y) * 0.05;
       gl.uniform2f(uRes, canvas.width, canvas.height);
       gl.uniform2f(uMouse, mouse.x, mouse.y);
-      gl.uniform1f(uTime, prefersReduced ? 0 : (now - start) * 0.001);
-      gl.uniform1f(uDay, dayFactor);
+      gl.uniform1f(uTime, prefersReduced ? 1.2 : (now - start) * 0.001);
+      gl.uniform1f(uScroll, scrollP);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       if (!prefersReduced) requestAnimationFrame(frame);
     }
