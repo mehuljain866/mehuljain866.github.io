@@ -1,0 +1,36 @@
+# Mehul Jain (@mehuljain866)
+
+> Student developer and maker from Guwahati, India building practical software, embedded Linux, and hardware projects: Pixel-NAS, Project Arcadia, AquaWave, BitStream, and RedSpindle.
+
+- Name: Mehul Jain
+- Handle: @mehuljain866
+- Location: Guwahati, India
+- Website: https://mehuljain866.github.io/
+- Email: mehul.jain1024@gmail.com
+- GitHub: https://github.com/mehuljain866
+- LinkedIn: https://www.linkedin.com/in/mehul-jain-9ba9a1361/
+- X: https://x.com/MehulJain1024
+- Instagram (photography): https://www.instagram.com/mehulcaptures866/
+- Threads: https://www.threads.com/@mehulcaptures866
+
+## Flagship projects
+
+- **Pixel-NAS** (https://github.com/mehuljain866/Pixel-NAS, site: https://mehuljain866.github.io/Pixel-NAS/): No-root backup bridge for stock Google Pixel 1 to 5 phones using receive-only Resilio Sync and a Termux V4 55 GiB storage guard. 115,138 photos and videos (~1.8 to 2.2 TB active archive, updated 28 Dec 2026). Cloud confirmation is operator-attested. Distinct from the commercial pixelnas.com hardware appliance and unrelated Pixel 1 custom-kernel repositories.
+- **Project Arcadia** (https://github.com/mehuljain866/Project-Arcadia, site: https://mehuljain866.github.io/Project-Arcadia/): Shared 640x480 Linux handheld OS and overlays (`v2.1.6`, Manager `v2.1.6.1`). HiChip E3100 is hardware-tested (`v2.1.5`), Allwinner A33 is VM-verified (physical test pending), Rockchip RK3326 is experimental (physical test pending), and RK3566 is planned.
+- **AquaWave**: Hardware and product design project developed under the Made in 3D Seed the Future Entrepreneurs Program (La Fondation Dassault Systemes and Atal Innovation Mission, NITI Aayog). Outstanding Product Award and INR 21,500 seed grant.
+- **BitStream** (https://github.com/mehuljain866/BitStream): Experimental `v1.0.0` desktop utility packing ZIP payloads into a 50-byte `BSTREAM1` container inside lossless FFV1 video frames or 1-bit LSB cover video. Unencrypted.
+- **RedSpindle** (https://github.com/mehuljain866/redspindle): Offline-first `v2.2.3` Spotify playlist and track utility with ID3v2/TPE2 tag repair, timestamped `.lrc` lyrics, and 300 DPI printable CD artwork (prepares folders, does not directly burn discs).
+
+## Bookshelf & team work
+
+- **MemWault** (https://github.com/mehuljain866/MemWault): Self-hosted, local-first archive and replay timeline for Instagram Stories.
+- **Pixel-Streamer** (https://github.com/mehuljain866/Pixel-Streamer): Android TV and tablet client streaming shared Google Photos album links without personal TV sign-in.
+- **Viveka** (https://github.com/garvitsurana271/viveka, team project): AI-assisted misinformation verification workspace for the USAII Global AI Hackathon 2026 (Rumor vs. Reality track).
+
+## Recognition
+
+- IIT Kharagpur: 5th Place out of 5,000 participants
+- IIT Guwahati: 1st Place, SCIENTIFIQUE: Model Presentation
+- Evotech: 1st Prize, Open Category / Open Challenge
+- AquaWave: Outstanding Product Award, INR 21,500 seed grant (La Fondation Dassault Systemes and Atal Innovation Mission, NITI Aayog)
+- USAII Global AI Hackathon 2026: Finalist (High School Level), for Viveka
