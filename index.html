@@ -538,8 +538,19 @@
             </div>
           </div>
 
-          <!-- Dynamically populated from assets/ig-feed.json (pinned + latest auto-synced posts) -->
-          <div class="ig-grid" id="igGrid" aria-live="polite"></div>
+          <!-- Live official Instagram profile embed (auto-updates with new uploads) -->
+          <div class="ig-profile-embed">
+            <iframe
+              src="https://www.instagram.com/mehulcaptures866/embed/"
+              title="Instagram profile @mehulcaptures866"
+              scrolling="no"
+              allowtransparency="true"
+              frameborder="0"
+              referrerpolicy="no-referrer-when-downgrade"
+            ></iframe>
+          </div>
+          <!-- Optional pinned posts rendered automatically if URLs are added to assets/ig-feed.json -->
+          <div class="ig-grid" id="igGrid" aria-live="polite" hidden></div>
         </div>
       </div>
     </section>

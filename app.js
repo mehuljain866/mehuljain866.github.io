@@ -325,7 +325,7 @@
     });
   }
 
-  // 7. Dynamic + pinnable Instagram gallery loader (reads assets/ig-feed.json)
+  // 7. Optional pinned Instagram posts (shown beneath the live profile embed when assets/ig-feed.json has entries)
   function renderInstagramFeed() {
     const grid = document.getElementById("igGrid");
     if (!grid) return;
@@ -341,20 +341,11 @@
         ].slice(0, 6);
 
         if (!combined.length) {
-          grid.innerHTML = `
-            <div class="ig-empty">
-              <div>
-                <p class="mono accent-txt">@mehulcaptures866</p>
-                <p class="body-sm">Pinned highlights and recent frames from Guwahati appear here as new posts go up on Instagram.</p>
-              </div>
-              <a class="btn btn-quiet magnetic" href="https://www.instagram.com/mehulcaptures866/" target="_blank" rel="noopener">
-                <span>Browse on Instagram</span>
-              </a>
-            </div>
-          `;
+          grid.hidden = true;
           return;
         }
 
+        grid.hidden = false;
         let needsEmbedScript = false;
         grid.innerHTML = "";
         combined.forEach(item => {
@@ -385,11 +376,7 @@
         }
       })
       .catch(() => {
-        grid.innerHTML = `
-          <div class="ig-empty">
-            <p class="body-sm">View all photography on <a class="link-quiet" href="https://www.instagram.com/mehulcaptures866/" target="_blank" rel="noopener">Instagram (@mehulcaptures866)</a>.</p>
-          </div>
-        `;
+        grid.hidden = true;
       });
   }
   renderInstagramFeed();
