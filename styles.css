@@ -384,6 +384,7 @@ body::before {
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 .proto-fit img { object-fit: contain; background: #070a12; }
+.cad-fit img { object-fit: contain; background: #ffffff; }
 
 /* AquaWave metrics + intentionally non-level redacted certificate */
 .aqua-metrics {
