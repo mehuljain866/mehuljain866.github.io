@@ -345,7 +345,7 @@
             <div class="ig-empty">
               <div>
                 <p class="mono accent-txt">@mehulcaptures866</p>
-                <p class="body-sm">Live Instagram gallery is wired to assets/ig-feed.json and GitHub Actions. Send your pinned post links or add IG_USER_TOKEN / IG_FEED_URL as a repository secret to populate posts automatically.</p>
+                <p class="body-sm">Pinned highlights and recent frames from Guwahati appear here as new posts go up on Instagram.</p>
               </div>
               <a class="btn btn-quiet magnetic" href="https://www.instagram.com/mehulcaptures866/" target="_blank" rel="noopener">
                 <span>Browse on Instagram</span>
@@ -387,7 +387,7 @@
       .catch(() => {
         grid.innerHTML = `
           <div class="ig-empty">
-            <p class="body-sm">View all photography on <a class="link-quiet" href="https://www.instagram.com/mehulcaptures866/" target="_blank" rel="noopener">Instagram (@mehulcaptures866)</a> and <a class="link-quiet" href="https://www.threads.com/@mehulcaptures866" target="_blank" rel="noopener">Threads</a>.</p>
+            <p class="body-sm">View all photography on <a class="link-quiet" href="https://www.instagram.com/mehulcaptures866/" target="_blank" rel="noopener">Instagram (@mehulcaptures866)</a>.</p>
           </div>
         `;
       });
