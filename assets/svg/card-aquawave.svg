@@ -79,13 +79,13 @@
       <g transform="translate(86,232)">
         <circle r="22" fill="#090d16" stroke="#94a3b8" stroke-width="3"/>
         <circle r="9" fill="none" stroke="#7dd3fc" stroke-width="1.6" stroke-dasharray="6 4">
-          <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="3.6s" repeatCount="indefinite"/>
+          <animateTransform attributeName="transform" type="rotate" from="360" to="0" dur="3.6s" repeatCount="indefinite"/>
         </circle>
       </g>
       <g transform="translate(250,232)">
         <circle r="22" fill="#090d16" stroke="#94a3b8" stroke-width="3"/>
         <circle r="9" fill="none" stroke="#7dd3fc" stroke-width="1.6" stroke-dasharray="6 4">
-          <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="3.6s" repeatCount="indefinite"/>
+          <animateTransform attributeName="transform" type="rotate" from="360" to="0" dur="3.6s" repeatCount="indefinite"/>
         </circle>
       </g>
     </g>
