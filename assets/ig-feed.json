@@ -3,5 +3,85 @@
   "profileUrl": "https://www.instagram.com/mehulcaptures866/",
   "updatedAt": null,
   "pinned": [],
-  "latest": []
+  "latest": [],
+  "curated": [
+    {
+      "id": "diwali-fireworks-guwahati",
+      "title": "Diwali Night, Guwahati",
+      "image": "assets/photos/diwali-fireworks-guwahati-skyline.webp",
+      "alt": "Fireworks bursting over the Guwahati skyline at night",
+      "url": ""
+    },
+    {
+      "id": "full-moon-telecom-towers",
+      "title": "Moonrise Between Towers",
+      "image": "assets/photos/full-moon-telecom-towers-twilight.webp",
+      "alt": "Full orange moon rising between twin telecom towers at twilight",
+      "url": ""
+    },
+    {
+      "id": "sleeping-cat-afternoon-light",
+      "title": "Golden Hour Nap",
+      "image": "assets/photos/sleeping-cat-afternoon-light.webp",
+      "alt": "Sleeping ginger cat in warm afternoon light",
+      "url": ""
+    },
+    {
+      "id": "durga-puja-pandal-guwahati",
+      "title": "Durga Puja, Guwahati",
+      "image": "assets/photos/durga-puja-pandal-guwahati.webp",
+      "alt": "Illuminated Durga Puja pandal with crowd silhouettes",
+      "url": ""
+    },
+    {
+      "id": "monochrome-rain-puddle-ripples",
+      "title": "After the Rain",
+      "image": "assets/photos/monochrome-rain-puddle-ripples.webp",
+      "alt": "Monochrome rain puddle ripples on dark asphalt",
+      "url": ""
+    },
+    {
+      "id": "traffic-signal-misty-foliage",
+      "title": "Green Through the Mist",
+      "image": "assets/photos/traffic-signal-misty-foliage-night.webp",
+      "alt": "Traffic signal arrows glowing through misty foliage at night",
+      "url": ""
+    },
+    {
+      "id": "golden-sun-dusk-guwahati",
+      "title": "Last Light",
+      "image": "assets/photos/golden-sun-dusk-guwahati.jpg",
+      "video": "assets/photos/golden-sun-dusk-guwahati.mp4",
+      "alt": "Sunset timelapse of the golden sun dropping behind the treeline in Guwahati",
+      "url": ""
+    },
+    {
+      "id": "night-ferris-wheel-water-reflection",
+      "title": "Waterfront Lights",
+      "image": "assets/photos/night-ferris-wheel-water-reflection.webp",
+      "alt": "Ferris wheel reflected across water at night",
+      "url": ""
+    },
+    {
+      "id": "street-cat-under-car-night",
+      "title": "Night Watch",
+      "image": "assets/photos/street-cat-under-car-night.webp",
+      "alt": "Street cat peeking from underneath a parked car at night",
+      "url": ""
+    },
+    {
+      "id": "calico-kitten-box",
+      "title": "Cardboard Hideout",
+      "image": "assets/photos/calico-kitten-box.webp",
+      "alt": "Calico kitten resting inside a cardboard box",
+      "url": ""
+    },
+    {
+      "id": "sony-cybershot-camera-tripod",
+      "title": "Aiming at the Moon",
+      "image": "assets/photos/sony-cybershot-camera-tripod.webp",
+      "alt": "Sony Cyber-shot camera on a tripod framed on the moon",
+      "url": ""
+    }
+  ]
 }

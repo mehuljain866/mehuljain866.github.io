@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Sync latest posts from @mehulcaptures866 into assets/ig-feed.json while preserving pinned items.
+"""Sync latest posts from @mehulcaptures866 into assets/ig-feed.json.
+
+Preserves `pinned` and local `curated` items while updating `latest` and `updatedAt`.
 
 Supports two GitHub Actions secrets:
   1. IG_USER_TOKEN  - Official Meta Instagram Graph API long-lived user token
@@ -26,16 +28,22 @@ def fetch_json(url: str):
 def normalize_graph(payload):
     items = []
     for p in payload.get("data", []):
-        media = p.get("thumbnail_url") if p.get("media_type") == "VIDEO" else p.get("media_url")
-        if not media:
+        mtype = (p.get("media_type") or "").upper()
+        is_video = mtype == "VIDEO"
+        image = p.get("thumbnail_url") if is_video else p.get("media_url")
+        if not image:
             continue
-        items.append({
+        item = {
             "id": str(p.get("id", "")),
             "url": p.get("permalink", ""),
-            "image": media,
+            "image": image,
+            "title": (p.get("caption") or "Instagram post").strip().splitlines()[0][:60],
             "caption": (p.get("caption") or "").strip()[:140],
             "timestamp": p.get("timestamp", ""),
-        })
+        }
+        if is_video and p.get("media_url"):
+            item["video"] = p.get("media_url")
+        items.append(item)
     return items
 
 
@@ -44,16 +52,30 @@ def normalize_generic(payload):
     items = []
     for p in rows:
         url = p.get("permalink") or p.get("url") or ""
-        img = p.get("mediaUrl") or p.get("media_url") or p.get("thumbnailUrl") or p.get("image") or ""
+        mtype = (p.get("mediaType") or p.get("media_type") or "").upper()
+        is_video = mtype == "VIDEO"
+        img = (
+            p.get("thumbnailUrl")
+            or p.get("thumbnail_url")
+            or ("" if is_video else (p.get("mediaUrl") or p.get("media_url")))
+            or p.get("image")
+            or ""
+        )
         if not (url and img):
             continue
-        items.append({
+        raw_cap = (p.get("prunedCaption") or p.get("caption") or "").strip()
+        item = {
             "id": str(p.get("id", url)),
             "url": url,
             "image": img,
-            "caption": (p.get("prunedCaption") or p.get("caption") or "").strip()[:140],
+            "title": (raw_cap.splitlines()[0][:60] if raw_cap else "Instagram post"),
+            "caption": raw_cap[:140],
             "timestamp": p.get("timestamp", ""),
-        })
+        }
+        vid = p.get("mediaUrl") or p.get("media_url") if is_video else ""
+        if vid and vid != img:
+            item["video"] = vid
+        items.append(item)
     return items
 
 
@@ -77,14 +99,17 @@ def main():
         print("No IG_USER_TOKEN or IG_FEED_URL secret set; keeping existing ig-feed.json.")
         return 0
 
-    pinned_urls = {
-        (item if isinstance(item, str) else item.get("url", "")).rstrip("/")
-        for item in data.get("pinned", [])
-    }
+    existing_urls = set()
+    for bucket in ("pinned", "curated"):
+        for entry in data.get(bucket, []):
+            u = (entry if isinstance(entry, str) else entry.get("url", "")).rstrip("/")
+            if u:
+                existing_urls.add(u)
+
     data["latest"] = [
         item for item in items
-        if item.get("url", "").rstrip("/") not in pinned_urls
-    ][:9]
+        if item.get("url", "").rstrip("/") not in existing_urls
+    ][:12]
     data["updatedAt"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     with open(FEED_PATH, "w", encoding="utf-8") as f:

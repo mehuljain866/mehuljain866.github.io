@@ -325,36 +325,176 @@
     });
   }
 
-  // 7. Stories Through My Lens lightbox
+  // 7. Stories Through My Lens dynamic feed + lightbox + video support
   const lb = document.getElementById("lb");
   const lbImg = document.getElementById("lbImg");
+  const lbVid = document.getElementById("lbVid");
   const lbCap = document.getElementById("lbCap");
+  const lbLink = document.getElementById("lbLink");
   const lbClose = document.getElementById("lbClose");
+  const lensTrack = document.getElementById("lensTrack");
+  const IG_PROFILE_URL = "https://www.instagram.com/mehulcaptures866/";
   let lastTrigger = null;
+
+  function isPostPermalink(url) {
+    return /^https?:\/\/(?:www\.)?instagram\.com\/(?:[^/]+\/)?(?:p|reel|tv)\/[^/?#]+/i.test(url || "");
+  }
 
   function closeLightbox() {
     if (!lb || lb.hidden) return;
     lb.hidden = true;
-    lbImg.src = "";
+    lbImg.removeAttribute("src");
+    lbImg.hidden = false;
+    if (lbVid) {
+      lbVid.pause();
+      lbVid.removeAttribute("src");
+      lbVid.removeAttribute("poster");
+      lbVid.load();
+      lbVid.hidden = true;
+    }
     if (lastTrigger) {
       lastTrigger.focus();
       lastTrigger = null;
     }
   }
 
-  if (lb && lbImg && lbCap && lbClose) {
-    document.querySelectorAll(".story-card").forEach(card => {
-      card.addEventListener("click", () => {
-        const im = card.querySelector("img");
-        if (!im) return;
-        lastTrigger = card.getAttribute("aria-hidden") === "true" ? null : card;
-        lbImg.src = im.currentSrc || im.src;
-        lbImg.alt = im.alt || card.dataset.title || "";
-        lbCap.textContent = card.dataset.title || "";
-        lb.hidden = false;
-        lbClose.focus();
-      });
+  function openLightbox(card) {
+    if (!lb || !lbImg || !lbCap || !lbClose) return;
+    const vidSrc = card.dataset.video || "";
+    const posterSrc = card.dataset.poster || "";
+    const im = card.querySelector("img");
+    const postUrl = card.dataset.url || IG_PROFILE_URL;
+    lastTrigger = card.getAttribute("aria-hidden") === "true" ? null : card;
+
+    if (vidSrc && lbVid) {
+      lbImg.hidden = true;
+      lbImg.removeAttribute("src");
+      lbVid.hidden = false;
+      lbVid.src = vidSrc;
+      if (posterSrc) lbVid.poster = posterSrc;
+      lbVid.play().catch(() => {});
+    } else if (im) {
+      if (lbVid) {
+        lbVid.pause();
+        lbVid.removeAttribute("src");
+        lbVid.hidden = true;
+      }
+      lbImg.hidden = false;
+      lbImg.src = im.currentSrc || im.src;
+      lbImg.alt = im.alt || card.dataset.title || "";
+    }
+    lbCap.textContent = card.dataset.title || "";
+    if (lbLink) {
+      lbLink.href = postUrl;
+      lbLink.querySelector("span").textContent = isPostPermalink(postUrl) ? "Open post on Instagram" : "Open @mehulcaptures866";
+    }
+    lb.hidden = false;
+    lbClose.focus();
+  }
+
+  function bindStoryCards(scope) {
+    scope.querySelectorAll("button.story-card").forEach(card => {
+      card.addEventListener("click", () => openLightbox(card));
     });
+  }
+
+  function buildStoryCard(item, profileUrl, isClone) {
+    const postUrl = item.url || "";
+    const hasPermalink = isPostPermalink(postUrl);
+    const title = (item.title || item.caption || "Instagram post").trim();
+    const el = document.createElement(hasPermalink ? "a" : "button");
+    el.className = "story-card";
+    el.dataset.title = title;
+    el.dataset.url = postUrl || profileUrl || IG_PROFILE_URL;
+    if (hasPermalink) {
+      el.href = postUrl;
+      el.target = "_blank";
+      el.rel = "noopener";
+    } else {
+      el.type = "button";
+    }
+    if (isClone) {
+      el.setAttribute("aria-hidden", "true");
+      el.tabIndex = -1;
+    }
+
+    if (item.video) {
+      el.dataset.video = item.video;
+      if (item.image) el.dataset.poster = item.image;
+      const badge = document.createElement("span");
+      badge.className = "story-badge";
+      badge.textContent = item.pinned ? "PINNED VIDEO" : "VIDEO";
+      el.appendChild(badge);
+      const vid = document.createElement("video");
+      vid.src = item.video;
+      if (item.image) vid.poster = item.image;
+      vid.autoplay = true;
+      vid.loop = true;
+      vid.muted = true;
+      vid.defaultMuted = true;
+      vid.playsInline = true;
+      vid.setAttribute("muted", "");
+      vid.setAttribute("playsinline", "");
+      vid.preload = "auto";
+      if (!isClone) vid.setAttribute("aria-label", item.alt || title);
+      el.appendChild(vid);
+    } else {
+      if (item.pinned) {
+        const badge = document.createElement("span");
+        badge.className = "story-badge";
+        badge.textContent = "PINNED";
+        el.appendChild(badge);
+      }
+      const im = document.createElement("img");
+      im.src = item.image;
+      im.alt = isClone ? "" : (item.alt || title);
+      el.appendChild(im);
+    }
+
+    const cap = document.createElement("span");
+    cap.className = "story-cap";
+    cap.textContent = title;
+    el.appendChild(cap);
+    return el;
+  }
+
+  if (lensTrack) {
+    bindStoryCards(lensTrack);
+    fetch("assets/ig-feed.json", { cache: "no-store" })
+      .then(r => (r.ok ? r.json() : null))
+      .then(data => {
+        if (!data) return;
+        const profileUrl = data.profileUrl || IG_PROFILE_URL;
+        const seen = new Set();
+        const items = [];
+        const pushUnique = (entry, pinned) => {
+          if (!entry || typeof entry === "string" || !entry.image) return;
+          const key = (entry.url || entry.video || entry.image).replace(/\/+$/, "");
+          if (seen.has(key)) return;
+          seen.add(key);
+          items.push({ ...entry, pinned: Boolean(pinned || entry.pinned) });
+        };
+        (Array.isArray(data.pinned) ? data.pinned : []).forEach(e => pushUnique(e, true));
+        (Array.isArray(data.latest) ? data.latest : []).forEach(e => pushUnique(e, false));
+        (Array.isArray(data.curated) ? data.curated : []).forEach(e => pushUnique(e, false));
+        if (!items.length) return;
+
+        const frag = document.createDocumentFragment();
+        items.forEach(item => frag.appendChild(buildStoryCard(item, profileUrl, false)));
+        items.forEach(item => frag.appendChild(buildStoryCard(item, profileUrl, true)));
+        lensTrack.innerHTML = "";
+        lensTrack.appendChild(frag);
+        bindStoryCards(lensTrack);
+        lensTrack.querySelectorAll("video").forEach(v => {
+          v.muted = true;
+          v.defaultMuted = true;
+          v.play().catch(() => {});
+        });
+      })
+      .catch(() => {});
+  }
+
+  if (lb && lbClose) {
     lbClose.addEventListener("click", closeLightbox);
     lb.addEventListener("click", e => {
       if (e.target === lb) closeLightbox();
@@ -457,6 +597,11 @@
       vf.classList.remove("arming");
       vf.classList.add("snapped");
       cs.classList.add("developed");
+      cs.querySelectorAll("video").forEach(v => {
+        v.muted = true;
+        v.defaultMuted = true;
+        v.play().catch(() => {});
+      });
       vfStatus.textContent = "1/250  F1.8  ISO 100";
     }, prefersReduced ? 0 : 280);
   }
