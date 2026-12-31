@@ -252,13 +252,13 @@
 
   // 6. Interactive 3D Bookshelf
   const books = {
-    memwault: {
-      vol: "VOL 01 / ARCHIVE",
-      status: "Open source",
-      title: "MemWault",
-      desc: "Local-first platform that archives and replays Instagram Stories onto a permanent personal timeline before they expire.",
-      stack: "Self-hosted web, local timeline storage",
-      url: "https://github.com/mehuljain866/MemWault",
+    viveka: {
+      vol: "VOL 01 / TEAM AI",
+      status: "Finalist 2026",
+      title: "Viveka",
+      desc: "AI-assisted misinformation verification workspace that checks suspicious forwards and cites sources. USAII Global AI Hackathon 2026 Finalist.",
+      stack: "Multi-hop verification, team repository",
+      url: "https://github.com/garvitsurana271/viveka",
       cta: "Inspect volume on GitHub",
     },
     pixelstreamer: {
@@ -270,23 +270,23 @@
       url: "https://github.com/mehuljain866/Pixel-Streamer",
       cta: "Inspect volume on GitHub",
     },
-    viveka: {
-      vol: "VOL 03 / TEAM AI",
-      status: "Finalist 2026",
-      title: "Viveka",
-      desc: "AI-assisted misinformation verification workspace that checks suspicious forwards and cites sources. USAII Global AI Hackathon 2026 Finalist.",
-      stack: "Multi-hop verification, team repository",
-      url: "https://github.com/garvitsurana271/viveka",
-      cta: "Inspect volume on GitHub",
-    },
     esp32: {
-      vol: "VOL 04 / HARDWARE",
+      vol: "VOL 03 / HARDWARE",
       status: "In progress",
       title: "ESP32 ADB",
       desc: "ESP32-D0WD-V3 controller board with a 128x64 OLED to wake, sleep, and trigger timed sync cycles wirelessly.",
       stack: "ESP32, OLED, ADB automation, C++",
       url: "https://github.com/mehuljain866",
       cta: "Follow on GitHub",
+    },
+    memwault: {
+      vol: "VOL 04 / ARCHIVE",
+      status: "Open source",
+      title: "MemWault",
+      desc: "Local-first platform that archives and replays Instagram Stories onto a permanent personal timeline before they expire.",
+      stack: "Self-hosted web, local timeline storage",
+      url: "https://github.com/mehuljain866/MemWault",
+      cta: "Inspect volume on GitHub",
     },
   };
 
@@ -325,61 +325,44 @@
     });
   }
 
-  // 7. Optional pinned Instagram posts (shown beneath the live profile embed when assets/ig-feed.json has entries)
-  function renderInstagramFeed() {
-    const grid = document.getElementById("igGrid");
-    if (!grid) return;
+  // 7. Stories Through My Lens lightbox
+  const lb = document.getElementById("lb");
+  const lbImg = document.getElementById("lbImg");
+  const lbCap = document.getElementById("lbCap");
+  const lbClose = document.getElementById("lbClose");
+  let lastTrigger = null;
 
-    fetch("assets/ig-feed.json", { cache: "no-store" })
-      .then(r => (r.ok ? r.json() : null))
-      .then(data => {
-        const pinned = Array.isArray(data?.pinned) ? data.pinned : [];
-        const latest = Array.isArray(data?.latest) ? data.latest : [];
-        const combined = [
-          ...pinned.map(p => (typeof p === "string" ? { url: p, pinned: true } : { ...p, pinned: true })),
-          ...latest.map(p => ({ ...p, pinned: false })),
-        ].slice(0, 6);
-
-        if (!combined.length) {
-          grid.hidden = true;
-          return;
-        }
-
-        grid.hidden = false;
-        let needsEmbedScript = false;
-        grid.innerHTML = "";
-        combined.forEach(item => {
-          if (item.image) {
-            const a = document.createElement("a");
-            a.className = "ig-card";
-            a.href = item.url || data.profileUrl || "https://www.instagram.com/mehulcaptures866/";
-            a.target = "_blank";
-            a.rel = "noopener";
-            const pinBadge = item.pinned ? `<span class="ig-pin mono">PINNED</span>` : "";
-            const cap = item.caption ? item.caption.replace(/</g, "&lt;") : "View on Instagram";
-            a.innerHTML = `${pinBadge}<img src="${item.image}" alt="${cap}" loading="lazy"><div class="ig-caption"><span class="body-sm">${cap}</span></div>`;
-            grid.appendChild(a);
-          } else if (item.url) {
-            needsEmbedScript = true;
-            const wrap = document.createElement("div");
-            wrap.className = "ig-embed-wrap";
-            wrap.innerHTML = `<blockquote class="instagram-media" data-instgrm-permalink="${item.url}" data-instgrm-version="14" style="margin:0;width:100%;"></blockquote>`;
-            grid.appendChild(wrap);
-          }
-        });
-
-        if (needsEmbedScript) {
-          const s = document.createElement("script");
-          s.async = true;
-          s.src = "https://www.instagram.com/embed.js";
-          document.body.appendChild(s);
-        }
-      })
-      .catch(() => {
-        grid.hidden = true;
-      });
+  function closeLightbox() {
+    if (!lb || lb.hidden) return;
+    lb.hidden = true;
+    lbImg.src = "";
+    if (lastTrigger) {
+      lastTrigger.focus();
+      lastTrigger = null;
+    }
   }
-  renderInstagramFeed();
+
+  if (lb && lbImg && lbCap && lbClose) {
+    document.querySelectorAll(".story-card").forEach(card => {
+      card.addEventListener("click", () => {
+        const im = card.querySelector("img");
+        if (!im) return;
+        lastTrigger = card.getAttribute("aria-hidden") === "true" ? null : card;
+        lbImg.src = im.currentSrc || im.src;
+        lbImg.alt = im.alt || card.dataset.title || "";
+        lbCap.textContent = card.dataset.title || "";
+        lb.hidden = false;
+        lbClose.focus();
+      });
+    });
+    lbClose.addEventListener("click", closeLightbox);
+    lb.addEventListener("click", e => {
+      if (e.target === lb) closeLightbox();
+    });
+    window.addEventListener("keydown", e => {
+      if (e.key === "Escape") closeLightbox();
+    });
+  }
 
   // 8. rAF-throttled 3D tilt + magnetic buttons
   if (!prefersReduced && !isTouch) {
